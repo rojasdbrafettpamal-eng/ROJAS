@@ -1,0 +1,44 @@
+name: Build Android MCP Bridge APK
+
+on:
+  push:
+    branches: [ mcp-bridge ]
+    paths:
+      - 'android-mcp-bridge-source.tar.xz.b64'
+      - '.github/workflows/build-mcp-bridge.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Decode project source
+        run: |
+          base64 -d android-mcp-bridge-source.tar.xz.b64 | tar -xJf -
+      - name: Check server JavaScript syntax
+        run: node --check android-mcp-bridge/server/src/server.js
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Build debug APK
+        working-directory: android-mcp-bridge/android
+        run: gradle --no-daemon assembleDebug
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Android-MCP-Bridge-armeabi-v7a
+          path: android-mcp-bridge/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
