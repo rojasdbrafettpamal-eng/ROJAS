@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: android-mcp-bridge
+    runtime: docker
+    plan: free
+    region: oregon
+    branch: mcp-bridge
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: MCP_BEARER_TOKEN
+        generateValue: true
+      - key: PHONE_BEARER_TOKEN
+        generateValue: true
+      - key: NODE_ENV
+        value: production
